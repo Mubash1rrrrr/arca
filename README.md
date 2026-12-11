@@ -34,3 +34,8 @@
                                                     │ Source Viewer │  SM-2 Scheduler   │
                                                     │ (§ Highlight) │  Quiz & Graph UI  │
                                                     └───────────────┴───────────────────┘
+
+
+                                                    # Arca — Citation-Grounded AI Study Vault & Active Recall Engine
+
+**[Live Demo: arca-theta-two.vercel.app](https://arca-theta-two.vercel.app/)**
