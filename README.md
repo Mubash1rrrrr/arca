@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Arca — Citation-Grounded AI Study Vault & Active Recall Engine
 
-## Getting Started
+![Arca Citation Workspace](./preview/dashboard.png)
 
-First, run the development server:
+| Active Recall Quiz | PDF & Lecture Synthesis Modal |
+| :---: | :---: |
+| ![Active Recall Quiz](./preview/quiz.png) | ![PDF Import Modal](./preview/import.png) |
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+**Arca** is a dark-mode academic knowledge vault that transforms raw lecture notes and PDF documents into citation-grounded summaries, SuperMemo-2 (SM-2) spaced-repetition flashcards, active-recall quizzes, and prerequisite concept graphs.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Key Engineering Highlights
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+* **Paragraph-Level Citation Grounding (`[§1]`–`[§4]`):** Every synthesized summary card, flashcard, and quiz question is validated against a strict `Zod` schema requiring a valid `citationId`. Clicking any citation badge scrolls to and highlights the exact source paragraph in the split-pane viewer.
+* **SuperMemo-2 (SM-2) Spaced Repetition Scheduler:** Implements the SM-2 algorithm (`easinessFactor`, `interval`, `repetitions`, `nextReview`) in pure TypeScript so recall ratings (`Again`, `Hard`, `Good`, `Easy`) mathematically adapt future review intervals.
+* **Client-Side PDF Extraction + Hybrid Synthesis Pipeline:** Extracts text from multi-page `.pdf`, `.md`, and `.txt` files in the browser via `pdfjs-dist`, paired with a Next.js API route supporting Gemini 2.5 Flash structured JSON generation, Bring-Your-Own-Key (BYOK), and a zero-key local NLP extractor.
+* **Prerequisite Concept Dependency Graph:** Maps foundational-to-advanced concept ordering and mastery progress across subjects.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## System Architecture
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```text
+  [PDF / MD / TXT Upload]
+            │
+            ▼
+  Client PDF Extractor (pdfjs-dist)
+            │
+            ▼
+  POST /api/generate ──► Gemini 2.5 Flash (Structured JSON) ──► Zod Schema Validator
+            │                                                           │
+            └── (No API Key) ──► Smart Local NLP Extractor ─────────────┘
+                                                                        │
+                                                                        ▼
+                                                     Split-Pane Workspace + LocalStorage
+                                                    ┌───────────────┬───────────────────┐
+                                                    │ Source Viewer │  SM-2 Scheduler   │
+                                                    │ (§ Highlight) │  Quiz & Graph UI  │
+                                                    └───────────────┴───────────────────┘
